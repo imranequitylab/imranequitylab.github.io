@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64">
+  <polygon points="16,16 27,11 27,53 16,53" fill="#F5F3EE"/>
+  <rect x="38.25" y="15" width="1.5" height="37" fill="#12B981"/>
+  <rect x="33" y="23" width="12" height="21" fill="#12B981"/>
+  <text x="64" y="36" font-family="Geist, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="25" letter-spacing="5" fill="#F5F3EE">IMRAN</text>
+  <text x="65" y="53" font-family="Geist, 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="10.5" letter-spacing="6.1" fill="#F5F3EE" opacity=".72">EQUITY LAB</text>
+</svg>
