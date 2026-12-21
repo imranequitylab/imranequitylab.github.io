@@ -71,7 +71,7 @@ function runLoader() {
 function heroIntro() {
   hero?.start();
   const tl = gsap.timeline();
-  tl.from('.nav', { yPercent: -100, autoAlpha: 0, duration: 1, ease: 'expo.out' }, 0)
+  tl.from('.nav', { autoAlpha: 0, y: -30, duration: 1, ease: 'expo.out', clearProps: 'transform,opacity,visibility' }, 0)
     .from('.hero__copy--a .eyebrow', { y: 20, autoAlpha: 0, duration: 0.8, ease: 'expo.out' }, 0.1)
     .from('.hero__copy--a .line__in', { yPercent: 115, duration: 1.3, stagger: 0.1, ease: 'expo.out' }, 0.15)
     .from('.hero__sub', { y: 24, autoAlpha: 0, duration: 1, ease: 'expo.out' }, 0.55)
