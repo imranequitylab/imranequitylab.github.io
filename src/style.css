@@ -228,7 +228,7 @@ section { position: relative; }
 .partner__text { font-size: clamp(18px, 1.5vw, 22px); color: var(--ink-2); max-width: 760px; }
 
 /* CTA */
-.cta { position: relative; padding: clamp(120px, 18vh, 220px) var(--pad); overflow: hidden; background: var(--ink); color: var(--paper); border-radius: 36px 36px 0 0; }
+.cta { position: relative; padding: clamp(80px, 12vh, 160px) var(--pad) clamp(120px, 18vh, 220px); overflow: hidden; background: var(--ink); color: var(--paper); margin-top: -1px; }
 .cta .kicker { color: rgba(245,243,238,.5); }
 .cta__bg { position: absolute; left: 0; bottom: -0.12em; white-space: nowrap; font-size: 17vw; font-weight: 500; color: rgba(245,243,238,.04); letter-spacing: -.04em; pointer-events: none; }
 .cta__title { font-size: clamp(54px, 9vw, 160px); font-weight: 500; line-height: .94; letter-spacing: -.05em; }
@@ -250,6 +250,33 @@ section { position: relative; }
 .footer__legal { display: grid; gap: 18px; color: rgba(245,243,238,.5); font-size: 13px; max-width: 980px; }
 .footer__legal b { color: rgba(245,243,238,.85); }
 
+/* Market lens */
+.chart__pin { height: 100vh; height: 100svh; display: grid; grid-template-rows: auto 1fr; gap: 28px; padding: clamp(80px, 11vh, 120px) var(--pad) clamp(28px, 5vh, 56px); }
+.chart__stage { position: relative; min-height: 0; border-radius: 28px; background: #FBFAF7; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 30px 60px -40px rgba(13,20,33,.25); }
+.chart__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.chart__note { position: absolute; left: 22px; bottom: 16px; font-size: 11px; color: var(--mute); text-transform: uppercase; }
+
+/* Compounding */
+.coins { background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%); }
+.coins__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+#coins-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.coins__copy { position: absolute; left: var(--pad); top: 50%; transform: translateY(-50%); z-index: 1; }
+.coins__copy .h2 { font-size: clamp(48px, 7vw, 120px); }
+.coins__legend { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(24px, 5vh, 48px); display: flex; gap: 26px; align-items: center; font-size: 12px; text-transform: uppercase; color: var(--ink-2); z-index: 1; flex-wrap: wrap; }
+.coins__legend span { display: inline-flex; align-items: center; gap: 8px; }
+.lg { width: 12px; height: 12px; border-radius: 50%; }
+.lg--ink { background: var(--ink); }
+.lg--em { background: var(--emerald); }
+.coins__yr { margin-left: auto; }
+.coins__yr b { font-size: 28px; font-weight: 400; color: var(--ink); letter-spacing: -.02em; }
+.coins__fine { color: var(--mute); }
+
+/* Zoom transition */
+.zoom { background: var(--paper); }
+.zoom__pin { height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; position: relative; }
+.zoom__mark { width: min(38vh, 60vw); height: auto; overflow: visible; will-change: transform; }
+.zoom__line { position: absolute; top: 18vh; left: 0; right: 0; text-align: center; font-size: clamp(26px, 3vw, 44px); font-weight: 500; letter-spacing: -.03em; }
+
 /* Responsive */
 @media (max-width: 1000px) {
   .nav__links { display: none; }
@@ -265,14 +292,23 @@ section { position: relative; }
   .fact, .contact__row { padding-bottom: 28px; }
   .partner__inner { grid-template-columns: 1fr; }
   .hero__ticker { display: none; }
-  .hero__veil { background: linear-gradient(0deg, rgba(245,243,238,.96) 0%, rgba(245,243,238,.75) 38%, rgba(245,243,238,0) 58%); }
+  .hero__veil { background: linear-gradient(0deg, rgba(245,243,238,.97) 0%, rgba(245,243,238,.9) 40%, rgba(245,243,238,0) 56%); }
+  .hero__copy--b { top: 13vh; top: 13svh; transform: none; }
+  .coins__copy { top: 12vh; transform: none; }
+  .coins__yr { margin-left: 0; }
 }
 @media (max-width: 600px) {
   body { font-size: 16px; }
   .nav .btn { display: none; }
   .cards { grid-template-columns: 1fr; }
   .card { min-height: 260px; }
-  .hero__copy { bottom: 70px; }
+  .hero__copy { bottom: 40px; }
+  .eyebrow { margin-bottom: 16px; font-size: 11px; }
+  .hero__title { font-size: clamp(40px, 11.6vw, 56px); }
+  .hero__sub { margin-top: 16px; font-size: 15px; }
+  .hero__ctas { margin-top: 22px; flex-wrap: nowrap; gap: 8px; }
+  .hero__ctas .btn { height: 48px; padding: 0 18px; font-size: 14px; }
+  .chart__pin { gap: 18px; }
   .hero__meta { display: none; }
   .theta__stats { gap: 24px; }
   .theta__captions { height: 110px; }

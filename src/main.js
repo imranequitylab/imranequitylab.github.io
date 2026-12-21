@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { createHero } from './hero.js';
+import { createCoins } from './coins.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -154,6 +155,9 @@ function buildScenes() {
     onLeave: () => skewTo(0), onLeaveBack: () => skewTo(0),
   });
 
+  /* Market lens chart */
+  buildChart();
+
   /* Services */
   const panelFx = { options: fxOptions, crypto: fxCrypto, sip: fxSip, account: fxAccount };
   const played = new WeakSet();
@@ -192,6 +196,20 @@ function buildScenes() {
   /* Theta decay chart */
   buildTheta(mm);
 
+  /* Compounding coins */
+  const yrEl = $('.coins__yr b');
+  let coins3d = null;
+  try {
+    coins3d = createCoins($('#coins-canvas'), { reduced, onYear: (y) => { yrEl.textContent = String(y).padStart(2, '0'); gsap.fromTo(yrEl, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: 'expo.out' }); } });
+  } catch (err) { console.warn('coins scene unavailable', err); }
+  gsap.timeline({
+    scrollTrigger: { trigger: '.coins__pin', start: 'top top', end: '+=200%', pin: true, scrub: 0.6, onUpdate: (st) => coins3d?.setProgress(st.progress) },
+  })
+    .from('.coins__copy .kicker', { y: 20, autoAlpha: 0, duration: 0.08 }, 0)
+    .from('.coins__copy .h2', { yPercent: 30, autoAlpha: 0, duration: 0.12, ease: 'expo.out' }, 0.02)
+    .from('.coins__legend > *', { y: 16, autoAlpha: 0, stagger: 0.02, duration: 0.08 }, 0.06)
+    .to({}, { duration: 0.8 });
+
   /* Process */
   gsap.to('.process__line', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.process__list', start: 'top 60%', end: 'bottom 60%', scrub: 0.5 } });
   $$('.step').forEach((s) => {
@@ -209,10 +227,20 @@ function buildScenes() {
   gsap.from('.partner__badge > *', { y: 40, autoAlpha: 0, stagger: 0.1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.partner', start: 'top 80%' } });
   gsap.from('.partner__text', { y: 30, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.partner', start: 'top 78%' } });
 
+  /* Zoom through the mark into the dark CTA */
+  gsap.set('.zm-body, .zm-wick', { transformOrigin: '50% 100%' });
+  gsap.timeline({ scrollTrigger: { trigger: '.zoom__pin', start: 'top top', end: '+=140%', pin: true, scrub: 0.7 } })
+    .from('.zoom__mark', { scale: 0.6, autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, 0)
+    .from('.zm-body', { scaleY: 0.2, duration: 0.18, ease: 'back.out(2.5)' }, 0.06)
+    .from('.zoom__line', { y: 30, autoAlpha: 0, duration: 0.15, ease: 'power2.out' }, 0.1)
+    .to('.zoom__line', { y: -30, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.4)
+    .to('.zoom__mark', { scale: 70, transformOrigin: '33.6% 55%', duration: 0.55, ease: 'power3.in' }, 0.42)
+    .set('.zoom__pin', { backgroundColor: '#0D1421' }, 0.97)
+    .to({}, { duration: 0.03 });
+
   /* CTA */
   gsap.fromTo('.cta__bg', { xPercent: 8 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.from('.cta__sub, .contact__row', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.cta__sub', start: 'top 88%' } });
-  gsap.fromTo('.cta', { borderRadius: '120px 120px 0 0' }, { borderRadius: '36px 36px 0 0', ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'top 30%', scrub: true } });
 
   ScrollTrigger.refresh();
 }
@@ -297,6 +325,141 @@ function fxAccount(panel) {
   });
   tl.call(() => { card.textContent = 'You’re all set'; });
 }
+
+/* ---------- Market lens: candle chart drawn on scroll ---------- */
+function buildChart() {
+  const cv = $('.chart__cv'), ctx = cv.getContext('2d');
+  const stage = $('.chart__stage');
+  // Seeded, range-bound walk with a mild upward bias (illustrative only).
+  let seed = 20261222;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const N = 96, data = [];
+  let p = 100;
+  for (let i = 0; i < N; i++) {
+    const o = p;
+    // trend first, then a range: price oscillates around a level (where sellers collect premium)
+    const pull = i > 52 ? (110 - o) * 0.16 + Math.sin(i / 4) * 0.9 : 0.22 + Math.sin(i / 8) * 0.5;
+    const c = o + (rnd() - 0.5) * (i > 52 ? 1.6 : 2.3) + pull;
+    data.push({ o, c, h: Math.max(o, c) + rnd() * 1.2, l: Math.min(o, c) - rnd() * 1.2, v: 0.3 + rnd() * 0.7 });
+    p = c;
+  }
+  let ema = data[0].c;
+  data.forEach((d) => { ema = ema + (d.c - ema) * (2 / 13); d.e = ema; });
+
+  let W = 0, H = 0, dpr = 1, prog = 0, shown = 0, lo = 95, hi = 105, mx = -1, my = -1, visible = false;
+  const fit = () => {
+    dpr = Math.min(window.devicePixelRatio, 2);
+    W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  stage.addEventListener('pointerleave', () => { mx = my = -1; });
+
+  const WIN = 52;
+  function draw() {
+    if (!visible) return requestAnimationFrame(draw);
+    const target = 6 + prog * (N - 6);
+    shown += (target - shown) * 0.12;
+    const full = Math.floor(shown), frac = shown - full;
+    const first = Math.max(0, full - WIN + 8);
+    const list = data.slice(first, Math.min(N, full + 1));
+    let tlo = Infinity, thi = -Infinity;
+    list.forEach((d) => { tlo = Math.min(tlo, d.l); thi = Math.max(thi, d.h); });
+    const pad = (thi - tlo) * 0.18 + 0.5;
+    lo += (tlo - pad - lo) * 0.08; hi += (thi + pad - hi) * 0.08;
+
+    const padR = W < 600 ? 58 : 84, chartH = H * 0.8, top = H * 0.06;
+    const cw = (W - padR - 20) / WIN;
+    const X = (i) => 20 + (i - first + 0.5) * cw;
+    const Y = (v) => top + (1 - (v - lo) / (hi - lo)) * chartH;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // grid
+    ctx.strokeStyle = 'rgba(13,20,33,.06)'; ctx.lineWidth = 1;
+    ctx.font = '500 11px "Geist Mono", monospace'; ctx.fillStyle = 'rgba(13,20,33,.38)';
+    for (let g = 0; g <= 5; g++) {
+      const y = top + (g / 5) * chartH;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W - padR + 6, y); ctx.stroke();
+      ctx.fillText((hi - (g / 5) * (hi - lo)).toFixed(1), W - padR + 12, y + 4);
+    }
+    // range band (the seller's zone) fades in late
+    const bandA = clamp01((prog - 0.62) / 0.12);
+    if (bandA > 0) {
+      const recent = data.slice(Math.max(53, full - 30), full + 1);
+      let bl = Infinity, bh = -Infinity;
+      recent.forEach((d) => { bl = Math.min(bl, d.l); bh = Math.max(bh, d.h); });
+      bl -= 0.8; bh += 0.8;
+      const y1 = Y(bh), y2 = Y(bl);
+      ctx.fillStyle = `rgba(18,185,129,${0.09 * bandA})`;
+      ctx.fillRect(0, y1, (W - padR + 6) * bandA, y2 - y1);
+      ctx.setLineDash([5, 6]); ctx.strokeStyle = `rgba(10,143,94,${0.7 * bandA})`; ctx.lineWidth = 1.2;
+      [y1, y2].forEach((y) => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo((W - padR + 6) * bandA, y); ctx.stroke(); });
+      ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(10,143,94,${bandA})`;
+      ctx.fillText('CE', 26, y1 - 8); ctx.fillText('PE', 26, y2 + 16);
+    }
+    // volume
+    list.forEach((d, k) => {
+      const i = first + k, partial = i === full ? frac : 1;
+      const vh = d.v * H * 0.08 * partial;
+      ctx.fillStyle = d.c >= d.o ? 'rgba(10,143,94,.18)' : 'rgba(13,20,33,.1)';
+      ctx.fillRect(X(i) - cw * 0.3, H - vh - 2, cw * 0.6, vh);
+    });
+    // candles
+    list.forEach((d, k) => {
+      const i = first + k, partial = i === full ? frac : 1;
+      if (partial <= 0.02) return;
+      const c = d.o + (d.c - d.o) * partial;
+      const up = c >= d.o, x = X(i);
+      ctx.strokeStyle = ctx.fillStyle = up ? '#0A8F5E' : '#0D1421';
+      ctx.lineWidth = Math.max(1, cw * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(x, Y(Math.max(d.o, c) + (d.h - Math.max(d.o, d.c)) * partial));
+      ctx.lineTo(x, Y(Math.min(d.o, c) - (Math.min(d.o, d.c) - d.l) * partial));
+      ctx.stroke();
+      const y1 = Y(Math.max(d.o, c)), y2 = Y(Math.min(d.o, c));
+      const bw = cw * 0.62;
+      ctx.fillRect(x - bw / 2, y1, bw, Math.max(1.5, y2 - y1));
+    });
+    // EMA
+    ctx.beginPath(); ctx.strokeStyle = 'rgba(18,185,129,.85)'; ctx.lineWidth = 2;
+    list.forEach((d, k) => { const i = first + k; const x = X(i), y = Y(d.e); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+    // last price tag
+    const lastD = data[Math.min(full, N - 1)];
+    const lastC = lastD.o + (lastD.c - lastD.o) * frac;
+    const ly = Y(lastC), up = lastC >= lastD.o;
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(13,20,33,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(full), ly); ctx.lineTo(W - padR + 6, ly); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = up ? '#0A8F5E' : '#0D1421';
+    const tw = padR - 12;
+    ctx.beginPath(); ctx.roundRect(W - padR + 6, ly - 11, tw, 22, 11); ctx.fill();
+    ctx.fillStyle = '#F5F3EE'; ctx.fillText(lastC.toFixed(1), W - padR + 14, ly + 4);
+    // pulse on the live candle
+    const pr = 5 + (Math.sin(performance.now() / 260) + 1) * 4;
+    ctx.fillStyle = up ? 'rgba(10,143,94,.18)' : 'rgba(13,20,33,.12)';
+    ctx.beginPath(); ctx.arc(X(full), ly, pr, 0, Math.PI * 2); ctx.fill();
+    // crosshair
+    if (mx > 0 && mx < W - padR) {
+      ctx.strokeStyle = 'rgba(13,20,33,.25)'; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, H); ctx.moveTo(0, my); ctx.lineTo(W - padR + 6, my); ctx.stroke(); ctx.setLineDash([]);
+      const v = hi - ((my - top) / chartH) * (hi - lo);
+      ctx.fillStyle = '#0D1421'; ctx.beginPath(); ctx.roundRect(W - padR + 6, my - 11, tw, 22, 11); ctx.fill();
+      ctx.fillStyle = '#F5F3EE'; ctx.fillText(v.toFixed(1), W - padR + 14, my + 4);
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(stage);
+
+  gsap.timeline({ scrollTrigger: { trigger: '.chart__pin', start: 'top top', end: '+=170%', pin: true, scrub: 0.5, onUpdate: (st) => { prog = st.progress; } } })
+    .from('.chart__stage', { scale: 0.92, autoAlpha: 0.4, duration: 0.15, ease: 'power2.out' }, 0)
+    .to({}, { duration: 0.85 });
+}
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
 /* ---------- Theta ---------- */
 function buildTheta(mm) {

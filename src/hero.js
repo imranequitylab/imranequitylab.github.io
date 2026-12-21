@@ -18,7 +18,7 @@ export function createHero(canvas, { reduced = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -152,6 +152,13 @@ export function createHero(canvas, { reduced = false } = {}) {
     }
     camera.position.copy(camPos);
     camera.lookAt(camTgt);
+    // Phones: reframe only (animation untouched). Field sits in the upper half while the
+    // headline owns the lower half; in the trend phase it drops below the top headline.
+    if (camera.aspect < 1) {
+      camera.setViewOffset(w, h, 0, h * (0.2 * (1 - e) - 0.1 * e), w, h);
+    } else if (camera.view && camera.view.enabled) {
+      camera.clearViewOffset();
+    }
 
     // Pointer hit on floor.
     if (ptr.active) {

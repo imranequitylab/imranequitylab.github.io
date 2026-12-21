@@ -123,6 +123,20 @@
       </div>
     </section>
 
+    <!-- MARKET LENS (2D canvas chart) -->
+    <section class="chart" id="lens">
+      <div class="chart__pin">
+        <div class="chart__head">
+          <p class="kicker mono">( Market lens )</p>
+          <h2 class="h2">Read the market.<br /><em>Not</em> the noise.</h2>
+        </div>
+        <div class="chart__stage">
+          <canvas class="chart__cv"></canvas>
+          <span class="chart__note mono">Illustrative price action</span>
+        </div>
+      </div>
+    </section>
+
     <!-- SERVICES (horizontal) -->
     <section class="services" id="services">
       <div class="services__head">
@@ -274,6 +288,23 @@
       </div>
     </section>
 
+    <!-- COMPOUNDING (3D coins) -->
+    <section class="coins" id="compounding">
+      <div class="coins__pin">
+        <canvas id="coins-canvas"></canvas>
+        <div class="coins__copy">
+          <p class="kicker mono">( Compounding )</p>
+          <h2 class="h2">Patience<br /><em>compounds.</em></h2>
+        </div>
+        <div class="coins__legend mono">
+          <span><i class="lg lg--ink"></i>Invested</span>
+          <span><i class="lg lg--em"></i>Growth</span>
+          <span class="coins__yr">Year <b>01</b></span>
+          <span class="coins__fine">Illustrative SIP</span>
+        </div>
+      </div>
+    </section>
+
     <!-- PROCESS -->
     <section class="process" id="process">
       <div class="process__head">
@@ -328,6 +359,18 @@
           <span class="partner__ao">Angel One</span>
         </div>
         <p class="partner__text">We operate on Angel One's franchise model. Your account, funds and trades sit with Angel One, a regulated broker. We bring their platform to you, along with experience and day-to-day support.</p>
+      </div>
+    </section>
+
+    <!-- ZOOM TRANSITION -->
+    <section class="zoom" aria-hidden="true">
+      <div class="zoom__pin">
+        <p class="zoom__line">Ready when <em>you</em> are.</p>
+        <svg class="zoom__mark" viewBox="0 0 64 64">
+          <polygon points="16,16 27,11 27,53 16,53" fill="#0D1421" />
+          <rect class="zm-wick" x="38.25" y="15" width="1.5" height="37" fill="#0A8F5E" />
+          <rect class="zm-body" x="33" y="23" width="12" height="21" fill="#0A8F5E" />
+        </svg>
       </div>
     </section>
 
