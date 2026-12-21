@@ -2,7 +2,7 @@
 
 Scroll-animated marketing site for Imran Equity Lab, an Angel One franchise partner in India (option selling, crypto trading, mutual funds / SIPs / insurance, Angel One account support).
 
-Live: https://indomitablespiritinc-theatomicmind.github.io/imran-equity-lab/
+Live: https://imranequitylab.github.io/
 
 ## Stack
 - Vite (vanilla JS)
