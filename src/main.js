@@ -4,9 +4,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { createHero } from './hero.js';
-import { createCoins } from './coins.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+// The phone address bar showing or hiding must not make pinned scenes jump.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -48,10 +49,10 @@ function runLoader() {
 
     const tl = gsap.timeline();
     tl.to(counter, {
-      v: 100, duration: reduced ? 0.4 : 2.0, ease: 'power2.inOut',
+      v: 100, duration: reduced ? 0.4 : 1.5, ease: 'power2.inOut',
       onUpdate: () => { num.textContent = Math.round(counter.v); },
     }, 0)
-      .to('.loader__bar i', { scaleX: 1, duration: reduced ? 0.4 : 2.0, ease: 'power2.inOut' }, 0)
+      .to('.loader__bar i', { scaleX: 1, duration: reduced ? 0.4 : 1.5, ease: 'power2.inOut' }, 0)
       .to('.l-i', { scaleY: 1, duration: 1.0, ease: 'expo.out' }, 0.15)
       // anticipation: the candle dips before it rises past its mark
       .to('.l-body', { autoAlpha: 1, y: 32, duration: 0.25, ease: 'power2.out' }, 0.45)
@@ -112,6 +113,7 @@ function buildScenes() {
     .to('.hero__meta, .hero__ticker', { autoAlpha: 0, duration: 0.15 }, 0)
     .to('.hero__copy--b .eyebrow', { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.42)
     .to('.hero__copy--b .line__in', { yPercent: 0, stagger: 0.07, ease: 'expo.out', duration: 0.35 }, 0.45)
+    .to('.hero__veil', { opacity: window.innerWidth <= 1000 ? 0 : 0.75, duration: 0.3 }, 0.2)
     .to({}, { duration: 0.3 });
 
   /* Manifesto words ink in */
@@ -134,9 +136,9 @@ function buildScenes() {
   /* Line reveals on headings */
   $$('.reveal-lines').forEach((el) => {
     SplitText.create(el, {
-      type: 'lines', mask: 'lines', autoSplit: true,
+      type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
       onSplit: (self) => gsap.from(self.lines, {
-        yPercent: 110, stagger: 0.09, duration: 1.2, ease: 'expo.out',
+        yPercent: 135, stagger: 0.09, duration: 1.2, ease: 'expo.out',
         scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
       }),
     });
@@ -144,15 +146,24 @@ function buildScenes() {
 
   /* Marquee reacts to scroll velocity */
   const mq = gsap.to('.marquee__track', { xPercent: -50, repeat: -1, duration: 32, ease: 'none' });
+  mq.totalTime(32 * 50); // headroom so it can also run backwards
   const skewTo = gsap.quickTo('.marquee__track', 'skewX', { duration: 0.5, ease: 'power3' });
+  const drive = { boost: 0, dir: 1 };
   ScrollTrigger.create({
     trigger: '.marquee', start: 'top bottom', end: 'bottom top',
     onUpdate: (s) => {
       const v = s.getVelocity();
-      gsap.to(mq, { timeScale: (s.direction) * (1 + Math.min(4, Math.abs(v) / 400)), duration: 0.3, overwrite: true });
+      drive.dir = s.direction;
+      drive.boost = Math.max(drive.boost, Math.min(4, Math.abs(v) / 400));
       skewTo(gsap.utils.clamp(-8, 8, v / -250));
     },
-    onLeave: () => skewTo(0), onLeaveBack: () => skewTo(0),
+  });
+  let speed = 1;
+  gsap.ticker.add((t, ms) => {
+    // speed eases back to normal once scrolling stops
+    if (drive.boost > 0.05) { drive.boost *= Math.exp(-ms / 350); if (drive.boost <= 0.05) skewTo(0); }
+    speed += (drive.dir * (1 + drive.boost) - speed) * Math.min(1, ms / 130);
+    mq.timeScale(Math.abs(speed) < 0.02 ? 0.02 : speed);
   });
 
   /* Market lens chart */
@@ -175,8 +186,12 @@ function buildScenes() {
     const tween = gsap.to(track, {
       x: () => -dist(), ease: 'none',
       scrollTrigger: {
-        trigger: '.services__pin', start: 'center center', end: () => '+=' + dist(),
-        pin: '.services', pinSpacing: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+        trigger: '.services', start: 'top top', end: () => '+=' + dist(),
+        pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+        onUpdate: (st) => {
+          gsap.set('.services__prog u', { scaleX: 0.25 + st.progress * 0.75 });
+          $('.services__prog b').textContent = '0' + Math.min(4, 1 + Math.round(st.progress * 3));
+        },
       },
     });
     ScrollTrigger.create({ trigger: '.services__pin', start: 'top 70%', once: true, onEnter: () => play(panels[0]) });
@@ -196,19 +211,40 @@ function buildScenes() {
   /* Theta decay chart */
   buildTheta(mm);
 
+  /* Crypto: one day on the globe */
+  const globe = lazyScene('#globe-canvas', async (cv) => (await import('./globe.js')).createGlobe(cv, { reduced }));
+  const clock = $('#day-clock'), nse = $('#day-nse'), needle = $('.day__needle');
+  const setDay = (p) => {
+    const min = Math.min(1435, Math.round((p * 1440) / 5) * 5);
+    clock.textContent = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+    nse.classList.toggle('is-open', min >= 555 && min <= 930);
+    needle.style.setProperty('--p', p);
+  };
+  ScrollTrigger.create({
+    trigger: '.globe__pin', start: 'top top', end: '+=180%', pin: true,
+    onUpdate: (st) => { globe.set(st.progress); setDay(st.progress); },
+  });
+  sceneCopy('.globe', '.globe__copy > *, .day');
+
   /* Compounding coins */
   const yrEl = $('.coins__yr b');
-  let coins3d = null;
-  try {
-    coins3d = createCoins($('#coins-canvas'), { reduced, onYear: (y) => { yrEl.textContent = String(y).padStart(2, '0'); gsap.fromTo(yrEl, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: 'expo.out' }); } });
-  } catch (err) { console.warn('coins scene unavailable', err); }
-  gsap.timeline({
-    scrollTrigger: { trigger: '.coins__pin', start: 'top top', end: '+=200%', pin: true, scrub: 0.6, onUpdate: (st) => coins3d?.setProgress(st.progress) },
-  })
-    .from('.coins__copy .kicker', { y: 20, autoAlpha: 0, duration: 0.08 }, 0)
-    .from('.coins__copy .h2', { yPercent: 30, autoAlpha: 0, duration: 0.12, ease: 'expo.out' }, 0.02)
-    .from('.coins__legend > *', { y: 16, autoAlpha: 0, stagger: 0.02, duration: 0.08 }, 0.06)
-    .to({}, { duration: 0.8 });
+  const coins = lazyScene('#coins-canvas', async (cv) => (await import('./coins.js')).createCoins(cv, {
+    reduced,
+    onYear: (y) => {
+      yrEl.textContent = String(y).padStart(2, '0');
+      gsap.fromTo(yrEl, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: 'expo.out', overwrite: true });
+    },
+  }));
+  // The first coins land while the scene scrolls in, so it never arrives empty.
+  ScrollTrigger.create({
+    trigger: '.coins', start: 'top 60%', end: 'top top',
+    onUpdate: (st) => { if (st.progress < 1) coins.set(st.progress * 0.12); },
+  });
+  ScrollTrigger.create({
+    trigger: '.coins__pin', start: 'top top', end: '+=200%', pin: true,
+    onUpdate: (st) => coins.set(0.12 + st.progress * 0.88),
+  });
+  sceneCopy('.coins', '.coins__copy > *, .coins__legend > *');
 
   /* Process */
   gsap.to('.process__line', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.process__list', start: 'top 60%', end: 'bottom 60%', scrub: 0.5 } });
@@ -229,20 +265,59 @@ function buildScenes() {
 
   /* Zoom through the mark into the dark CTA */
   gsap.set('.zm-body, .zm-wick', { transformOrigin: '50% 100%' });
-  gsap.timeline({ scrollTrigger: { trigger: '.zoom__pin', start: 'top top', end: '+=140%', pin: true, scrub: 0.7 } })
-    .from('.zoom__mark', { scale: 0.6, autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, 0)
-    .from('.zm-body', { scaleY: 0.2, duration: 0.18, ease: 'back.out(2.5)' }, 0.06)
-    .from('.zoom__line', { y: 30, autoAlpha: 0, duration: 0.15, ease: 'power2.out' }, 0.1)
-    .to('.zoom__line', { y: -30, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.4)
-    .to('.zoom__mark', { scale: 70, transformOrigin: '33.6% 55%', duration: 0.55, ease: 'power3.in' }, 0.42)
-    .set('.zoom__pin', { backgroundColor: '#0D1421' }, 0.97)
-    .to({}, { duration: 0.03 });
+  gsap.timeline({ scrollTrigger: { trigger: '.zoom', start: 'top 85%', end: 'top 5%', scrub: 0.5 } })
+    .from('.zm-body', { scaleY: 0.15, ease: 'back.out(2.2)', duration: 1 }, 0)
+    .from('.zm-wick', { scaleY: 0, ease: 'power2.out', duration: 1 }, 0.1)
+    .from('.zoom__line', { y: 60, autoAlpha: 0, ease: 'power2.out', duration: 0.8 }, 0.3);
+  gsap.timeline({ scrollTrigger: { trigger: '.zoom__pin', start: 'top top', end: '+=110%', pin: true, scrub: 0.7 } })
+    .to('.zoom__copy', { y: -40, autoAlpha: 0, duration: 0.18, ease: 'power2.in' }, 0.12)
+    .to('.zoom__mark', { scale: 70, transformOrigin: '33.6% 55%', duration: 0.82, ease: 'power3.in' }, 0.15)
+    .set('.zoom__pin', { backgroundColor: '#0D1421' }, 0.98);
 
   /* CTA */
   gsap.fromTo('.cta__bg', { xPercent: 8 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.from('.cta__sub, .contact__row', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.cta__sub', start: 'top 88%' } });
 
+  /* Founder card swings in */
+  gsap.fromTo('.bizcard__in', { rotationY: -58, rotationX: 18, rotationZ: -8, y: 120 }, {
+    rotationY: -14, rotationX: 6, rotationZ: -3, y: 0, ease: 'none',
+    scrollTrigger: { trigger: '.bizcard', start: 'top bottom', end: 'top 45%', scrub: 0.8 },
+  });
+  drawOnEnter('.bizcard__line path', '.bizcard');
+
+  /* Floating WhatsApp: after the hero, until the contact section takes over */
+  ScrollTrigger.create({
+    trigger: '#manifesto', start: 'top 60%', endTrigger: '.zoom', end: 'top 60%',
+    onToggle: (st) => $('.wa-float').classList.toggle('is-on', st.isActive),
+  });
+  ScrollTrigger.create({
+    trigger: '.cta', start: 'top 60px', end: 'max',
+    onToggle: (st) => nav.classList.toggle('is-dark', st.isActive || st.progress === 1),
+  });
+
   ScrollTrigger.refresh();
+}
+
+// Build a WebGL scene only when the visitor gets close to it.
+function lazyScene(sel, make) {
+  const cv = $(sel);
+  let scene = null, p = 0;
+  const io = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    io.disconnect();
+    make(cv).then((s) => { scene = s; s.setProgress(p); }).catch((err) => console.warn('3D scene unavailable', sel, err));
+  }, { rootMargin: '150% 0px' });
+  io.observe(cv);
+  return { set(v) { p = v; scene?.setProgress(v); } };
+}
+
+function sceneCopy(trigger, targets) {
+  gsap.from(targets, { y: 40, autoAlpha: 0, stagger: 0.07, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger, start: 'top 55%' } });
+}
+
+function drawOnEnter(sel, trigger) {
+  const len = $(sel).getTotalLength() * 3; // covers non-uniform stretch
+  gsap.fromTo(sel, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 3, ease: 'power2.out', scrollTrigger: { trigger, start: 'top 75%' } });
 }
 
 /* ---------- Panel motion graphics ---------- */
@@ -274,11 +349,16 @@ function fxCrypto(panel) {
   }
   gsap.from(ticks.children, { autoAlpha: 0, stagger: 0.03, duration: 0.3 });
   gsap.from($('.hex', panel), { scale: 0, rotation: -90, transformOrigin: '50% 50%', duration: 1.2, ease: 'back.out(2)' });
-  const orbs = [['.orb--a', 18, 1], ['.orb--b', 11, -1], ['.orb--c', 7, 1]];
-  orbs.forEach(([sel, dur, dir], i) => {
+  const orbs = [['.orb--a', 18, 1, 150, 0], ['.orb--b', 11, -1, 0, -105], ['.orb--c', 7, 1, -60, 0]];
+  orbs.forEach(([sel, dur, dir, bx, by], i) => {
+    const rad = Math.hypot(bx, by);
     const el = $(sel, panel), o = { a: i * 70 };
     gsap.from(el, { autoAlpha: 0, duration: 0.8, delay: 0.3 + i * 0.15 });
-    gsap.to(o, { a: o.a + 360 * dir, duration: dur, repeat: -1, ease: 'none', onUpdate: () => el.setAttribute('transform', `rotate(${o.a})`) });
+    gsap.to(o, { a: o.a + 360 * dir, duration: dur, repeat: -1, ease: 'none', onUpdate: () => {
+      // translate instead of rotate, so the labels stay upright
+      const a = (o.a * Math.PI) / 180;
+      el.setAttribute('transform', `translate(${Math.cos(a) * rad - bx} ${Math.sin(a) * rad - by})`);
+    } });
   });
 }
 
@@ -394,19 +474,20 @@ function buildChart() {
       bl -= 0.8; bh += 0.8;
       const y1 = Y(bh), y2 = Y(bl);
       ctx.fillStyle = `rgba(18,185,129,${0.09 * bandA})`;
-      ctx.fillRect(0, y1, (W - padR + 6) * bandA, y2 - y1);
+      const bx = Math.max(0, X(53) - cw / 2), be = bx + (W - padR + 6 - bx) * bandA;
+      ctx.fillRect(bx, y1, be - bx, y2 - y1);
       ctx.setLineDash([5, 6]); ctx.strokeStyle = `rgba(10,143,94,${0.7 * bandA})`; ctx.lineWidth = 1.2;
-      [y1, y2].forEach((y) => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo((W - padR + 6) * bandA, y); ctx.stroke(); });
+      [y1, y2].forEach((y) => { ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(be, y); ctx.stroke(); });
       ctx.setLineDash([]);
       ctx.fillStyle = `rgba(10,143,94,${bandA})`;
-      ctx.fillText('CE', 26, y1 - 8); ctx.fillText('PE', 26, y2 + 16);
+      ctx.fillText('CE', bx + 10, y1 - 8); ctx.fillText('PE', bx + 10, y2 + 16);
     }
     // volume
     list.forEach((d, k) => {
       const i = first + k, partial = i === full ? frac : 1;
       const vh = d.v * H * 0.08 * partial;
       ctx.fillStyle = d.c >= d.o ? 'rgba(10,143,94,.18)' : 'rgba(13,20,33,.1)';
-      ctx.fillRect(X(i) - cw * 0.3, H - vh - 2, cw * 0.6, vh);
+      ctx.fillRect(X(i) - cw * 0.3, H - vh - 40, cw * 0.6, vh);
     });
     // candles
     list.forEach((d, k) => {
@@ -498,13 +579,13 @@ function buildTheta(mm) {
   };
   update(0);
   const o = { p: 0 };
-  mm.add('(min-width: 1001px)', () => {
+  mm.add('(min-width: 1001px), (max-width: 1000px) and (min-height: 700px)', () => {
     gsap.to(o, {
       p: 1, ease: 'none', onUpdate: () => update(o.p),
       scrollTrigger: { trigger: '.theta__pin', start: 'top top', end: '+=180%', pin: true, scrub: 0.6 },
     });
   });
-  mm.add('(max-width: 1000px)', () => {
+  mm.add('(max-width: 1000px) and (max-height: 699px)', () => {
     gsap.to(o, {
       p: 1, ease: 'none', onUpdate: () => update(o.p),
       scrollTrigger: { trigger: '.theta__chart', start: 'top 80%', end: 'bottom 30%', scrub: 0.6 },
@@ -519,7 +600,10 @@ function interactions() {
     const cur = $('.cursor');
     const xTo = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3' });
     const yTo = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3' });
-    window.addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      if (!cur.classList.contains('is-live')) cur.classList.add('is-live');
+      xTo(e.clientX); yTo(e.clientY);
+    }, { passive: true });
     $$('a, .card, .btn').forEach((el) => {
       el.addEventListener('pointerenter', () => cur.classList.add('is-hover'));
       el.addEventListener('pointerleave', () => cur.classList.remove('is-hover'));
@@ -538,6 +622,15 @@ function interactions() {
       });
     });
 
+    const biz = $('.bizcard');
+    const bizX = gsap.quickTo(biz, 'rotationX', { duration: 0.8, ease: 'power3' });
+    const bizY = gsap.quickTo(biz, 'rotationY', { duration: 0.8, ease: 'power3' });
+    $('.cta').addEventListener('pointermove', (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+      bizY(nx * 26); bizX(-ny * 18);
+      biz.style.setProperty('--sx', `${50 + nx * 90}%`);
+    });
+
     $$('.tilt').forEach((el) => {
       const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' });
       const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' });
@@ -550,12 +643,27 @@ function interactions() {
     });
   }
 
+  const menu = $('.menu'), burger = $('.burger');
+  const setMenu = (open) => {
+    document.body.classList.toggle('menu-open', open);
+    menu.inert = !open;
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (lenis) open ? lenis.stop() : lenis.start();
+  };
+  burger.addEventListener('click', () => setMenu(menu.inert));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.inert) { setMenu(false); burger.focus(); }
+  });
+  matchMedia('(min-width: 1001px)').addEventListener('change', () => setMenu(false));
+
   $$('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href');
       const t = id === '#top' ? 0 : $(id);
       if (t === null) return;
       e.preventDefault();
+      setMenu(false);
       if (lenis) lenis.scrollTo(t, { duration: 1.6, easing: (x) => 1 - Math.pow(1 - x, 4) });
       else window.scrollTo({ top: t === 0 ? 0 : t.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
     });

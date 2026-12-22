@@ -21,6 +21,3 @@ Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/depl
 
 ## Brand
 Logo files are in `brand/`. The mark is an "I" pillar with a rising top edge, paired with an emerald candlestick.
-
-## To do
-- Add phone, WhatsApp, email and office address in the contact section (`index.html`, `#contact`).

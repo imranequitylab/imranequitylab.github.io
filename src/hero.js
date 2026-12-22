@@ -114,6 +114,8 @@ export function createHero(canvas, { reduced = false } = {}) {
   let target = 0, prog = 0, intro = 0, introTarget = 0;
   let running = true, raf = 0, last = performance.now(), time = 2;
   let w = 0, h = 0;
+  // Drop resolution, never frames, when a device can't keep up.
+  let slow = 0, samples = 0, ratio = renderer.getPixelRatio();
 
   function resize() {
     w = canvas.clientWidth; h = canvas.clientHeight;
@@ -132,6 +134,11 @@ export function createHero(canvas, { reduced = false } = {}) {
     last = now;
     if (!running) return;
     if (!reduced) time += dt;
+    if (dt > 0.024) slow++;
+    if (++samples === 120) {
+      if (slow > 60 && ratio > 1) { ratio = Math.max(1, ratio - 0.35); renderer.setPixelRatio(ratio); resize(); }
+      samples = slow = 0;
+    }
 
     prog += (target - prog) * Math.min(1, dt * 4);
     intro += (introTarget - intro) * Math.min(1, dt * 1.6);
@@ -155,7 +162,7 @@ export function createHero(canvas, { reduced = false } = {}) {
     // Phones: reframe only (animation untouched). Field sits in the upper half while the
     // headline owns the lower half; in the trend phase it drops below the top headline.
     if (camera.aspect < 1) {
-      camera.setViewOffset(w, h, 0, h * (0.2 * (1 - e) - 0.1 * e), w, h);
+      camera.setViewOffset(w, h, 0, h * ((h < 720 ? 0.17 : 0.13) * (1 - e) - 0.1 * e), w, h);
     } else if (camera.view && camera.view.enabled) {
       camera.clearViewOffset();
     }

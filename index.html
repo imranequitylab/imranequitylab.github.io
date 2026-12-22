@@ -26,6 +26,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <noscript><style>.loader{display:none!important}body.is-loading{overflow:auto!important}</style></noscript>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Imran Equity Lab","url":"https://imranequitylab.github.io/","logo":"https://imranequitylab.github.io/favicon.svg","email":"imranequitylab@gmail.com","telephone":"+919492408243","founder":{"@type":"Person","name":"Shaik Muhammad Imran"},"areaServed":"IN"}</script>
 </head>
 <body class="is-loading">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -61,11 +63,34 @@
     <nav class="nav__links">
       <a href="#services">Services</a>
       <a href="#theta">Option selling</a>
+      <a href="#crypto">Crypto</a>
       <a href="#process">How it works</a>
       <a href="#principles">Principles</a>
     </nav>
-    <a href="#contact" class="btn btn--ink btn--sm magnetic"><span>Book a meeting</span></a>
+    <div class="nav__end">
+      <a href="#contact" class="btn btn--ink btn--sm magnetic"><span>Book a meeting</span></a>
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    </div>
   </header>
+
+  <div class="menu" id="menu" inert>
+    <nav class="menu__links">
+      <a href="#services">Services</a>
+      <a href="#theta">Option selling</a>
+      <a href="#crypto">Crypto</a>
+      <a href="#compounding">Long-term</a>
+      <a href="#process">How it works</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="menu__foot">
+      <a href="https://wa.me/919492408243?text=Hi%20Imran%2C%20I%27d%20like%20to%20book%20an%20introductory%20meeting." target="_blank" rel="noopener" class="btn btn--em"><span>WhatsApp</span></a>
+      <a href="tel:+919492408243" class="btn btn--line"><span>Call</span></a>
+    </div>
+  </div>
+  <a class="wa-float" href="https://wa.me/919492408243?text=Hi%20Imran%2C%20I%27d%20like%20to%20book%20an%20introductory%20meeting." target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4A8.5 8.5 0 1 1 8.300 19z"/><path d="M8.500 10h7M8.500 13.500h4.500"/></svg>
+    <span>WhatsApp</span>
+  </a>
 
   <main id="top">
     <!-- HERO -->
@@ -78,7 +103,7 @@
           <span class="line"><span class="line__in">Trade with clarity.</span></span>
           <span class="line"><span class="line__in">Invest with <em>conviction.</em></span></span>
         </h1>
-        <p class="hero__sub">Option selling, crypto trading and long-term wealth, explained by people who trade it every day. Hear our experience first. Decide after.</p>
+        <p class="hero__sub">Option selling, crypto trading and long-term wealth, explained by people who trade it themselves. Hear our experience first. Decide after.</p>
         <div class="hero__ctas">
           <a href="#contact" class="btn btn--ink magnetic"><span>Book an intro meeting</span></a>
           <a href="#services" class="btn btn--ghost"><span>Explore the lab</span></a>
@@ -101,7 +126,7 @@
 
     <!-- MANIFESTO -->
     <section class="manifesto" id="manifesto">
-      <p class="kicker mono">( 01 ) The idea</p>
+      <p class="kicker mono">The idea</p>
       <p class="manifesto__text" data-words>
         Most people meet the market through tips, noise and pressure. We think it should start with a
         <em>conversation.</em> You hear how we trade, what has worked, what hasn't, and where the risk lives.
@@ -127,7 +152,7 @@
     <section class="chart" id="lens">
       <div class="chart__pin">
         <div class="chart__head">
-          <p class="kicker mono">( Market lens )</p>
+          <p class="kicker mono">Market lens</p>
           <h2 class="h2">Read the market.<br /><em>Not</em> the noise.</h2>
         </div>
         <div class="chart__stage">
@@ -140,8 +165,9 @@
     <!-- SERVICES (horizontal) -->
     <section class="services" id="services">
       <div class="services__head">
-        <p class="kicker mono">( 02 ) The desks</p>
-        <h2 class="h2 reveal-lines">Pick your lane.<br />We'll walk it <em>with you.</em></h2>
+        <p class="kicker mono">The desks</p>
+        <h2 class="h2 reveal-lines">Pick your lane. <br />We'll walk it <em>with you.</em></h2>
+        <div class="services__prog mono" aria-hidden="true"><b>01</b><i><u></u></i><span>04</span></div>
       </div>
       <div class="services__pin">
         <div class="services__track">
@@ -150,8 +176,8 @@
             <div class="panel__copy">
               <span class="panel__num mono">01 / 04</span>
               <h3>F&amp;O option selling</h3>
-              <p>Our own option-selling frameworks on Indian indices, built around time decay, defined ranges and strict risk limits. We don't just signal. We trade alongside you and explain every position.</p>
-              <ul class="tags mono"><li>NIFTY</li><li>BANKNIFTY</li><li>FINNIFTY</li><li>Hedged setups</li></ul>
+              <p>Our own option-selling frameworks on Indian indices, built around time decay and defined ranges. We trade alongside you and explain the thinking behind each position.</p>
+              <ul class="tags mono"><li>NIFTY</li><li>BANKNIFTY</li><li>FINNIFTY</li><li>Time decay</li></ul>
             </div>
             <div class="panel__art">
               <svg class="art art--payoff" viewBox="0 0 520 360">
@@ -162,14 +188,14 @@
                   <line x1="40" y1="60" x2="500" y2="60"/><line x1="40" y1="120" x2="500" y2="120"/><line x1="40" y1="240" x2="500" y2="240"/><line x1="40" y1="300" x2="500" y2="300"/>
                 </g>
                 <line x1="30" y1="180" x2="505" y2="180" stroke="#0D1421" stroke-opacity=".35" stroke-dasharray="3 5"/>
-                <path class="pay-fill" d="M150 180 L200 90 L330 90 L380 180 Z" fill="url(#gProfit)"/>
+                <path class="pay-fill" d="M140 180 L200 90 L330 90 L390 180 Z" fill="url(#gProfit)"/>
                 <path class="pay-line" d="M40 330 L200 90 L330 90 L490 330" fill="none" stroke="#0D1421" stroke-width="3" stroke-linejoin="round"/>
                 <g class="strikes mono" font-size="11" fill="#0D1421" fill-opacity=".6">
-                  <line x1="200" y1="90" x2="200" y2="200" stroke="#0D1421" stroke-opacity=".25"/><text x="182" y="218">PE strike</text>
-                  <line x1="330" y1="90" x2="330" y2="200" stroke="#0D1421" stroke-opacity=".25"/><text x="312" y="218">CE strike</text>
-                  <text x="222" y="76" fill="#0A8F5E" fill-opacity="1">Max premium kept</text>
+                  <line x1="200" y1="90" x2="200" y2="200" stroke="#0D1421" stroke-opacity=".25"/><text x="200" y="222" text-anchor="middle">PE strike</text>
+                  <line x1="330" y1="90" x2="330" y2="200" stroke="#0D1421" stroke-opacity=".25"/><text x="330" y="222" text-anchor="middle">CE strike</text>
+                  <text x="265" y="58" text-anchor="middle" fill="#0A8F5E" fill-opacity="1">Max premium kept</text>
                 </g>
-                <g class="spot"><line x1="265" y1="40" x2="265" y2="340" stroke="#0A8F5E" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="265" cy="90" r="7" fill="#0A8F5E"/><circle cx="265" cy="90" r="16" fill="#0A8F5E" fill-opacity=".15"/></g>
+                <g class="spot"><line x1="265" y1="90" x2="265" y2="320" stroke="#0A8F5E" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="265" cy="90" r="7" fill="#0A8F5E"/><circle cx="265" cy="90" r="16" fill="#0A8F5E" fill-opacity=".15"/></g>
                 <text x="40" y="350" class="mono" font-size="11" fill="#0D1421" fill-opacity=".5">Illustrative short strangle payoff at expiry</text>
               </svg>
             </div>
@@ -180,7 +206,7 @@
               <span class="panel__num mono">02 / 04</span>
               <h3>Crypto trading</h3>
               <p>Our personal crypto strategies for a market that never sleeps. Position sizing, entries, exits and the discipline to sit out. Shared openly, traded together.</p>
-              <ul class="tags mono"><li>BTC</li><li>ETH</li><li>24×7 markets</li><li>Risk-first sizing</li></ul>
+              <ul class="tags mono"><li>BTC</li><li>ETH</li><li>24×7 markets</li><li>Traded together</li></ul>
             </div>
             <div class="panel__art">
               <svg class="art art--orbit" viewBox="0 0 520 360">
@@ -212,8 +238,8 @@
                 <g class="bars"></g>
                 <path class="sip-curve" fill="none" stroke="#0A8F5E" stroke-width="2.5" d=""/>
                 <g class="mono" font-size="11" fill="#0D1421" fill-opacity=".6">
-                  <rect x="40" y="28" width="10" height="10" fill="#0D1421"/><text x="56" y="37">You invest monthly</text>
-                  <rect x="200" y="28" width="10" height="10" fill="#0A8F5E"/><text x="216" y="37">Compounding (illustrative)</text>
+                  <rect x="40" y="28" width="10" height="10" fill="#0D1421"/><text x="56" y="37">You invest</text>
+                  <rect x="200" y="28" width="10" height="10" fill="#0A8F5E"/><text x="216" y="37">Growth (illustrative)</text>
                 </g>
               </svg>
             </div>
@@ -252,7 +278,7 @@
     <section class="theta" id="theta">
       <div class="theta__pin">
         <div class="theta__copy">
-          <p class="kicker mono">( 03 ) Why option selling</p>
+          <p class="kicker mono">Why option selling</p>
           <h2 class="h2">Time works <em>quietly</em><br />for the seller.</h2>
           <div class="theta__captions">
             <p class="cap is-on">Thirty days out, most of an option's price is time value.</p>
@@ -263,7 +289,7 @@
             <div><span class="mono">Days to expiry</span><b class="mono" id="th-days">30</b></div>
             <div><span class="mono">Time value</span><b class="mono" id="th-prem">₹240</b></div>
           </div>
-          <p class="fine">Illustrative only. Option selling can lead to large losses. We size and hedge positions to manage that risk, and we tell you about it plainly.</p>
+          <p class="fine">Illustrative only. Option selling can lead to losses larger than the premium received. We talk about that risk before you start.</p>
         </div>
         <div class="theta__chart">
           <svg viewBox="0 0 640 440">
@@ -288,12 +314,31 @@
       </div>
     </section>
 
+    <!-- CRYPTO (3D globe, one full day) -->
+    <section class="globe" id="crypto">
+      <div class="globe__pin">
+        <canvas id="globe-canvas"></canvas>
+        <div class="globe__copy">
+          <p class="kicker mono">Crypto</p>
+          <h2 class="h2">Crypto never<br /><em>closes.</em></h2>
+        </div>
+        <div class="day mono">
+          <div class="day__clock"><b id="day-clock">00:00</b><span>IST</span></div>
+          <div class="day__rows">
+            <div class="day__row" id="day-crypto"><span>Crypto</span><i><u style="left:0;width:100%"></u></i><span>24×7</span></div>
+            <div class="day__row" id="day-nse"><span>NSE</span><i><u style="left:38.54%;width:26.04%"></u></i><span>9:15–15:30</span></div>
+            <div class="day__needle"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- COMPOUNDING (3D coins) -->
     <section class="coins" id="compounding">
       <div class="coins__pin">
         <canvas id="coins-canvas"></canvas>
         <div class="coins__copy">
-          <p class="kicker mono">( Compounding )</p>
+          <p class="kicker mono">Compounding</p>
           <h2 class="h2">Patience<br /><em>compounds.</em></h2>
         </div>
         <div class="coins__legend mono">
@@ -308,7 +353,7 @@
     <!-- PROCESS -->
     <section class="process" id="process">
       <div class="process__head">
-        <p class="kicker mono">( 04 ) How it works</p>
+        <p class="kicker mono">How it works</p>
         <h2 class="h2 reveal-lines">Meet first.<br /><em>Decide</em> later.</h2>
       </div>
       <div class="process__list">
@@ -317,21 +362,25 @@
           <span class="step__dot"></span><span class="step__n mono">Step 01</span>
           <h3>Introductory meeting</h3>
           <p>We explain how we trade and invest, our experience, our wins and our mistakes. You ask anything. No paperwork on the table.</p>
+          <svg class="sv" viewBox="-4 -4 308 124" aria-hidden="true"><path class="ln" pathLength="1" d="M14 22h118a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12H48L30 88V72H14A12 12 0 0 1 2 60V34a12 12 0 0 1 12-12z"/><path class="ln g" pathLength="1" d="M178 44h106a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12h-10v16l-18-16h-78a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z"/><g class="dots"><circle cx="50" cy="47" r="4"/><circle cx="73" cy="47" r="4"/><circle cx="96" cy="47" r="4"/></g><path class="ln g" pathLength="1" d="M186 62h90M186 76h56"/></svg>
         </div>
         <div class="step">
           <span class="step__dot"></span><span class="step__n mono">Step 02</span>
           <h3>Your goal and your urgency</h3>
           <p>Short-term income, long-term wealth, or learning to trade? How soon, and how much risk is acceptable? We listen before we suggest.</p>
+          <svg class="sv" viewBox="-4 -4 308 124" aria-hidden="true"><path class="ln q" pathLength="1" d="M4 34h292M4 86h292"/><path class="ln g" pathLength="1" d="M4 34h196M4 86h108"/><circle class="kn a" cx="200" cy="34" r="10"/><circle class="kn b" cx="112" cy="86" r="10"/><text x="4" y="18">Goal</text><text x="4" y="70">Urgency</text></svg>
         </div>
         <div class="step">
           <span class="step__dot"></span><span class="step__n mono">Step 03</span>
           <h3>Choose your lane</h3>
           <p>Option selling, crypto, mutual funds and SIPs, or a mix. We help you open and set up your Angel One account if you need one.</p>
+          <svg class="sv" viewBox="-4 -4 308 124" aria-hidden="true"><path class="ln q" pathLength="1" d="M4 60h70C120 60 120 18 170 18h126M74 60h222M74 60c46 0 46 42 96 42h126"/><path class="ln g" pathLength="1" d="M4 60h70C120 60 120 18 170 18h126"/><circle class="kn" cx="74" cy="60" r="8"/><text x="296" y="11" text-anchor="end">Options</text><text x="296" y="53" text-anchor="end">Crypto</text><text x="296" y="95" text-anchor="end">Funds &amp; SIPs</text></svg>
         </div>
         <div class="step">
           <span class="step__dot"></span><span class="step__n mono">Step 04</span>
           <h3>We work alongside you</h3>
           <p>We trade with you, review positions together and stay reachable. You stay in control of your money at every step.</p>
+          <svg class="sv" viewBox="-4 -4 308 124" aria-hidden="true"><path class="ln" pathLength="1" d="M4 104C50 104 60 74 104 78s56-34 98-34 50-20 94-24"/><path class="ln g" pathLength="1" d="M4 88C50 88 60 58 104 62s56-34 98-34 50-16 94-20"/><circle class="kn" cx="296" cy="8" r="6"/><circle class="kd" cx="296" cy="20" r="6"/></svg>
         </div>
       </div>
     </section>
@@ -339,14 +388,14 @@
     <!-- PRINCIPLES -->
     <section class="principles" id="principles">
       <div class="principles__head">
-        <p class="kicker mono">( 05 ) Principles</p>
+        <p class="kicker mono">Principles</p>
         <h2 class="h2 reveal-lines">An honest desk<br />is a <em>rare</em> thing.</h2>
       </div>
       <div class="cards">
-        <article class="card tilt"><span class="card__i mono">A</span><h3>No forcing</h3><p>If our approach isn't right for you, we'll say so. Walking away after the first meeting is always fine.</p></article>
-        <article class="card tilt"><span class="card__i mono">B</span><h3>Nothing fake</h3><p>No screenshot flexing, no promised returns. Markets carry risk, and we talk about losses as openly as gains.</p></article>
-        <article class="card tilt card--em"><span class="card__i mono">C</span><h3>Your pace</h3><p>We match your goals and urgency, whether you want steady SIPs or active trading support.</p></article>
-        <article class="card tilt"><span class="card__i mono">D</span><h3>Skin in the game</h3><p>We trade our own strategies with our own money, alongside the people we support.</p></article>
+        <article class="card tilt"><svg class="ill" viewBox="0 0 160 110" aria-hidden="true"><path d="M20 98h120" class="s"/><path d="M54 98V16h52v82" class="s"/><path class="door k" d="M54 16h52v82H54z"/><circle class="walker e" cx="84" cy="89" r="8"/></svg><h3>No forcing</h3><p>If our approach isn't right for you, we'll say so. Walking away after the first meeting is always fine.</p></article>
+        <article class="card tilt"><svg class="ill ill--bars" viewBox="0 0 160 110" aria-hidden="true"><path d="M10 58h140" class="s"/><rect class="e" x="18" y="36" width="10" height="22" style="--d:0.00s;transform-origin:23px 58px"/><rect class="k" x="36" y="58" width="10" height="16" style="--d:0.12s;transform-origin:41px 58px"/><rect class="e" x="54" y="24" width="10" height="34" style="--d:0.24s;transform-origin:59px 58px"/><rect class="e" x="72" y="44" width="10" height="14" style="--d:0.36s;transform-origin:77px 58px"/><rect class="k" x="90" y="58" width="10" height="28" style="--d:0.48s;transform-origin:95px 58px"/><rect class="e" x="108" y="18" width="10" height="40" style="--d:0.60s;transform-origin:113px 58px"/><rect class="k" x="126" y="58" width="10" height="10" style="--d:0.72s;transform-origin:131px 58px"/></svg><h3>Nothing fake</h3><p>No screenshot flexing, no promised returns. Markets carry risk, and we talk about losses as openly as gains.</p></article>
+        <article class="card tilt card--em"><svg class="ill" viewBox="0 0 160 110" aria-hidden="true"><path d="M26 94a54 54 0 0 1 108 0" class="s"/><path class="arc" pathLength="1" d="M26 94a54 54 0 0 1 108 0"/><g class="needle"><path d="M80 94V50" class="n"/></g><circle cx="80" cy="94" r="6" class="e"/></svg><h3>Your pace</h3><p>We match your goals and urgency, whether you want steady SIPs or active trading support.</p></article>
+        <article class="card tilt"><svg class="ill" viewBox="0 0 160 110" aria-hidden="true"><path class="p1" d="M8 72C36 72 40 38 66 42s34-34 62-34h24"/><path class="p2" d="M8 98c28 0 32-34 58-30s34-34 62-34h24"/><circle class="e d1" r="6"/><circle class="k d2" r="6"/></svg><h3>Side by side</h3><p>These are our own strategies, and we trade them alongside the people we support.</p></article>
       </div>
     </section>
 
@@ -365,7 +414,7 @@
     <!-- ZOOM TRANSITION -->
     <section class="zoom" aria-hidden="true">
       <div class="zoom__pin">
-        <p class="zoom__line">Ready when <em>you</em> are.</p>
+        <div class="zoom__copy"><p class="zoom__line">Ready when <em>you</em> are.</p></div>
         <svg class="zoom__mark" viewBox="0 0 64 64">
           <polygon points="16,16 27,11 27,53 16,53" fill="#0D1421" />
           <rect class="zm-wick" x="38.25" y="15" width="1.5" height="37" fill="#0A8F5E" />
@@ -377,14 +426,28 @@
     <!-- CTA -->
     <section class="cta" id="contact">
       <div class="cta__bg mono" aria-hidden="true">IMRAN EQUITY LAB</div>
-      <p class="kicker mono">( 06 ) Start here</p>
+      <p class="kicker mono">Start here</p>
       <h2 class="cta__title reveal-lines">Hear us out.<br />Then <em>decide.</em></h2>
       <p class="cta__sub">Book an introductory meeting. We'll share our experience and answer your questions. There's no obligation.</p>
+      <div class="cta__actions">
+        <a href="https://wa.me/919492408243?text=Hi%20Imran%2C%20I%27d%20like%20to%20book%20an%20introductory%20meeting." target="_blank" rel="noopener" class="btn btn--em magnetic"><span>Book on WhatsApp</span></a>
+        <a href="tel:+919492408243" class="btn btn--line"><span>Call now</span></a>
+        <a href="./imran-equity-lab.vcf" download class="btn btn--line"><span>Save contact</span></a>
+      </div>
+      <div class="bizcard" aria-hidden="true">
+        <div class="bizcard__in">
+          <div class="bizcard__top"><svg><use href="#mark" /></svg><span class="mono">Angel One<br />franchise partner</span></div>
+          <svg class="bizcard__line" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 78C50 78 60 52 104 58s56 14 96-12 60 6 100-16 60-26 100-26"/></svg>
+          <div class="bizcard__name"><b>Shaik Muhammad Imran</b><span>Founder, Imran Equity Lab</span></div>
+          <div class="bizcard__foot mono"><span>+91 94924 08243</span><span>imranequitylab@gmail.com</span></div>
+          <i class="bizcard__sheen"></i>
+        </div>
+      </div>
       <div class="contact">
-        <div class="contact__row"><span class="mono">Phone</span><b>Coming soon</b></div>
-        <div class="contact__row"><span class="mono">WhatsApp</span><b>Coming soon</b></div>
-        <div class="contact__row"><span class="mono">Email</span><b>Coming soon</b></div>
-        <div class="contact__row"><span class="mono">Office</span><b>India</b></div>
+        <div class="contact__row"><span class="mono">Founder</span><b>Shaik Muhammad Imran</b></div>
+        <div class="contact__row"><span class="mono">Phone</span><a href="tel:+919492408243">+91 94924 08243</a></div>
+        <div class="contact__row"><span class="mono">WhatsApp</span><a href="https://wa.me/919492408243?text=Hi%20Imran%2C%20I%27d%20like%20to%20book%20an%20introductory%20meeting." target="_blank" rel="noopener">+91 94924 08243</a></div>
+        <div class="contact__row"><span class="mono">Email</span><a href="mailto:imranequitylab@gmail.com">imranequitylab@gmail.com</a></div>
       </div>
     </section>
   </main>
